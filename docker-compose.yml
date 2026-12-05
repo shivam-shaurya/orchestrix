@@ -1,0 +1,128 @@
+# Local demo: PostgreSQL, one orchestrator, three independent workers, the web console.
+#   cp .env.example .env   # then set real secrets
+#   docker compose up --build -d     # console on http://127.0.0.1:3000
+# Only the console and the orchestrator API are published, and only on 127.0.0.1. PostgreSQL and
+# the worker protocol stay on the private compose network. Synthetic demo data and handlers only.
+# Demo fault controls are on here and the workers opt into them, so whichever worker holds a task
+# can be crashed or partitioned from the console. A fault is a command delivered on the worker's
+# own heartbeat response, which the worker obeys by halting itself (exit 137) or going silent;
+# Compose then restarts it. Nothing has access to the Docker socket.
+name: orchestrix
+
+x-worker: &worker
+  build:
+    context: .
+    target: worker
+  image: orchestrix/worker:local
+  environment: &worker-env
+    ORCHESTRIX_ORCHESTRATOR_URL: http://orchestrator:8080
+    ORCHESTRIX_WORKER_TOKEN: ${ORCHESTRIX_WORKER_TOKEN:?set ORCHESTRIX_WORKER_TOKEN in .env}
+    ORCHESTRIX_WORKER_CONCURRENCY: "2"
+    ORCHESTRIX_WORKER_SHUTDOWN_GRACE_MS: "10000"
+    ORCHESTRIX_WORKER_ACCEPT_DEMO_FAULTS: ${ORCHESTRIX_DEMO_CONTROLS_ENABLED:-true}
+  depends_on:
+    orchestrator:
+      condition: service_healthy
+  stop_grace_period: 20s
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  deploy:
+    resources:
+      limits:
+        cpus: "0.5"
+        memory: 256M
+  networks: [orchestrix]
+
+services:
+  postgres:
+    image: postgres:18-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+    environment:
+      POSTGRES_DB: orchestrix
+      POSTGRES_USER: orchestrix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orchestrix -d orchestrix"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks: [orchestrix]
+
+  orchestrator:
+    build:
+      context: .
+      target: orchestrator
+    image: orchestrix/orchestrator:local
+    environment:
+      ORCHESTRIX_DB_URL: jdbc:postgresql://postgres:5432/orchestrix
+      ORCHESTRIX_DB_USER: orchestrix
+      ORCHESTRIX_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      ORCHESTRIX_WORKER_TOKEN: ${ORCHESTRIX_WORKER_TOKEN:?set ORCHESTRIX_WORKER_TOKEN in .env}
+      ORCHESTRIX_DEMO_CONTROLS_ENABLED: ${ORCHESTRIX_DEMO_CONTROLS_ENABLED:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORCHESTRIX_PORT:-8080}:8080"
+    stop_grace_period: 30s
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    networks: [orchestrix]
+
+  worker-1:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      ORCHESTRIX_WORKER_NAME: worker-1
+  worker-2:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      ORCHESTRIX_WORKER_NAME: worker-2
+  worker-3:
+    <<: *worker
+    environment:
+      <<: *worker-env
+      ORCHESTRIX_WORKER_NAME: worker-3
+
+  ui:
+    build:
+      context: .
+      target: ui
+    image: orchestrix/ui:local
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORCHESTRIX_UI_PORT:-3000}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+    networks: [orchestrix]
+
+volumes:
+  pgdata:
+
+networks:
+  orchestrix:

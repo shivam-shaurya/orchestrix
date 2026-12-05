@@ -1,0 +1,81 @@
+spring:
+  application:
+    name: orchestrix-orchestrator
+  datasource:
+    url: ${ORCHESTRIX_DB_URL:jdbc:postgresql://localhost:54329/postgres}
+    username: ${ORCHESTRIX_DB_USER:postgres}
+    password: ${ORCHESTRIX_DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: ${ORCHESTRIX_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+orchestrix:
+  # Task types definitions may use. Handlers for them run in worker processes.
+  task-types:
+    - validate_order
+    - fraud_check
+    - stock_check
+    - reserve_stock_demo
+    - payment_demo
+    - invoice_demo
+    - notification_demo
+    - payment_slow_demo
+    - slow_check_demo
+    - ci_checkout
+    - ci_build
+    - ci_lint
+    - ci_test
+    - ci_package
+    - ci_report
+    # Benchmark handlers (bounded, synthetic; see BenchmarkHandlers).
+    - bench_noop
+    - bench_sleep
+    - bench_cpu
+  worker:
+    # Shared secret for /internal/** worker routes. Set ORCHESTRIX_WORKER_TOKEN; the default is for local dev only.
+    token: ${ORCHESTRIX_WORKER_TOKEN:dev-only-insecure-worker-token}
+    heartbeat-interval: 2s
+    stale-after: 20s
+  lease:
+    # A claimed attempt is lost if its worker does not renew within this long.
+    duration: ${ORCHESTRIX_LEASE_DURATION:15s}
+  reaper:
+    enabled: true
+    interval: ${ORCHESTRIX_REAPER_INTERVAL:1s}
+    batch-size: 100
+  limits:
+    max-input-bytes: 16384
+    max-tasks-per-workflow: 200
+  demo:
+    register-predefined: true
+    # Restricted demo controls (workloads, worker fault commands). Off unless explicitly enabled.
+    controls-enabled: ${ORCHESTRIX_DEMO_CONTROLS_ENABLED:false}
+    session-ttl: 30m
+    max-active-sessions: 20
+    max-runs-per-session: 30
+    max-runs-per-request: 10
+    max-faults-per-session: 10
+    max-active-runs: 100
+  metrics:
+    # How often queue/lease gauges are sampled from the database.
+    sample-interval: 5s
+  streams:
+    max-connections: 100
+    poll-interval: 300ms
+    keep-alive: 15s

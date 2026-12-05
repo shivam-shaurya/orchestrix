@@ -1,0 +1,16 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-05T18:08:08.055+05:30  INFO 31973 --- [orchestrix-orchestrator] [           main] d.o.o.OrchestratorApplication            : Starting OrchestratorApplication v0.1.0-SNAPSHOT using Java 25.0.5.1 with PID 31973 (/Users/shivam/Downloads/orchestrix-starter/orchestrator/build/libs/orchestrator-0.1.0-SNAPSHOT.jar started by shivam in /Users/shivam/Downloads/orchestrix-starter/benchmarks)
+2026-12-05T18:08:08.057+05:30  INFO 31973 --- [orchestrix-orchestrator] [           main] d.o.o.OrchestratorApplication            : No active profile set, falling back to 1 default profile: "default"
+2026-12-05T18:08:08.964+05:30  INFO 31973 --- [orchestrix-orchestrator] [           main] d.o.o.OrchestratorApplication            : Started OrchestratorApplication in 1.037 seconds (process running for 1.172)
+2026-12-05T18:08:09.008+05:30  INFO 31973 --- [orchestrix-orchestrator] [           main] d.o.o.config.PredefinedWorkflows         : Predefined workflow order-fulfillment v1 registered
+2026-12-05T18:08:09.009+05:30  INFO 31973 --- [orchestrix-orchestrator] [           main] d.o.o.config.PredefinedWorkflows         : Predefined workflow ci-pipeline v1 registered
+2026-12-05T18:08:09.010+05:30  INFO 31973 --- [orchestrix-orchestrator] [           main] d.o.o.config.PredefinedWorkflows         : Predefined workflow recovery-demo v1 registered

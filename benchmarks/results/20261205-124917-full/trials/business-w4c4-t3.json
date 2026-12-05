@@ -1,0 +1,216 @@
+{
+  "id" : "business-w4c4-t3",
+  "spec" : {
+    "scenario" : "business",
+    "config" : "w4c4",
+    "trial" : 3,
+    "workers" : 4,
+    "concurrency" : 4,
+    "workload" : "order-fulfillment",
+    "runs" : 100,
+    "warmupRuns" : 10,
+    "input" : { },
+    "ramp" : [ ],
+    "fault" : "NONE",
+    "faultAfterMs" : 0,
+    "lease" : "15s",
+    "profile" : false
+  },
+  "submissionMs" : 69,
+  "timedOut" : false,
+  "hostSuspendedMs" : 0,
+  "fault" : { },
+  "runs" : 100,
+  "tasks" : 700,
+  "runStatuses" : {
+    "SUCCEEDED" : 100
+  },
+  "windowMs" : 4389.0,
+  "tasksPerSecond" : 159.5,
+  "runsPerSecond" : 22.8,
+  "endToEndMs" : {
+    "n" : 100,
+    "mean" : 2442.6,
+    "p50" : 2458.3,
+    "p95" : 4187.9,
+    "p99" : 4310.4,
+    "max" : 4324.3,
+    "min" : 569.2
+  },
+  "schedulingDelayMs" : {
+    "n" : 700,
+    "mean" : 306.6,
+    "p50" : 5.2,
+    "p95" : 2667.1,
+    "p99" : 3609.9,
+    "max" : 3960.4,
+    "min" : 0.7
+  },
+  "attempts" : 700,
+  "attemptsByOutcome" : {
+    "SUCCEEDED" : 700
+  },
+  "attemptsByWorker" : {
+    "w3" : 190,
+    "w1" : 180,
+    "w2" : 164,
+    "w4" : 166
+  },
+  "reattemptRate" : 0.0,
+  "successfulAttemptMs" : {
+    "n" : 700,
+    "mean" : 89.0,
+    "p50" : 124.2,
+    "p95" : 156.9,
+    "p99" : 157.8,
+    "max" : 159.5,
+    "min" : 1.4
+  },
+  "reportsRejected" : 0,
+  "retriesScheduled" : 0,
+  "database" : {
+    "xact_commit" : 2885,
+    "xact_rollback" : 0,
+    "deadlocks" : 0,
+    "tup_inserted" : 4521,
+    "tup_updated" : 3957,
+    "tup_deleted" : 0,
+    "blks_read" : 0,
+    "blks_hit" : 201201
+  },
+  "topStatements" : [ {
+    "query" : "SELECT r.id, r.definition_id, r.input::text AS input, r.status, r.event_seq FROM workflow_runs r WHERE r.status = 'RUNNING' AND EXISTS (SELECT 1 FROM task_runs t WHERE t.run_id = r…",
+    "calls" : 738,
+    "totalMs" : 93.4,
+    "meanMs" : 0.1,
+    "rows" : 707
+  }, {
+    "query" : "UPDATE task_runs SET state = $1, output = $2::jsonb, error = $3, owner_worker_id = CASE WHEN $4 THEN $5 WHEN $6 THEN NULL ELSE owner_worker_id END, attempt_count = attempt_count + …",
+    "calls" : 1300,
+    "totalMs" : 49.8,
+    "meanMs" : 0.0,
+    "rows" : 1300
+  }, {
+    "query" : "INSERT INTO task_runs (run_id, task_key, task_type, topo_index, state) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+    "calls" : 700,
+    "totalMs" : 43.6,
+    "meanMs" : 0.1,
+    "rows" : 700
+  }, {
+    "query" : "WITH ev AS (SELECT run_id, task_key, type, min(created_at) AS at FROM workflow_events WHERE run_id = ANY ($1) AND type IN ($2 /*, ... */) GROUP BY run_id, task_key, type) SELECT r.…",
+    "calls" : 1,
+    "totalMs" : 37.4,
+    "meanMs" : 37.4,
+    "rows" : 700
+  }, {
+    "query" : "UPDATE workflow_runs SET status = $1, event_seq = $2, updated_at = now(), finished_at = CASE WHEN $3 THEN COALESCE(finished_at, now()) ELSE NULL END WHERE id = $4 RETURNING COALESC…",
+    "calls" : 1400,
+    "totalMs" : 27.2,
+    "meanMs" : 0.0,
+    "rows" : 1400
+  }, {
+    "query" : "UPDATE task_runs SET state = $1, output = $2::jsonb, error = $3, owner_worker_id = CASE WHEN $4 THEN $5 WHEN $6 THEN $22 ELSE owner_worker_id END, attempt_count = attempt_count + $…",
+    "calls" : 700,
+    "totalMs" : 23.9,
+    "meanMs" : 0.0,
+    "rows" : 700
+  }, {
+    "query" : "INSERT INTO task_attempts (task_run_id, attempt_no, worker_id, fencing_token, claim_request_id, outcome) VALUES ($1, $2, $3, $4, $5, 'RUNNING')",
+    "calls" : 700,
+    "totalMs" : 19.0,
+    "meanMs" : 0.0,
+    "rows" : 700
+  }, {
+    "query" : "INSERT INTO task_dependencies (run_id, parent_task_id, child_task_id) VALUES ($1, $2, $3)",
+    "calls" : 700,
+    "totalMs" : 18.5,
+    "meanMs" : 0.0,
+    "rows" : 700
+  }, {
+    "query" : "SELECT id, definition_id, input::text AS input, status, event_seq FROM workflow_runs WHERE id = $1 FOR UPDATE",
+    "calls" : 700,
+    "totalMs" : 15.8,
+    "meanMs" : 0.0,
+    "rows" : 700
+  }, {
+    "query" : "INSERT INTO workflow_events (run_id, seq, type, task_key, detail) VALUES ($1, $2, $3, $4, $5)",
+    "calls" : 1400,
+    "totalMs" : 15.7,
+    "meanMs" : 0.0,
+    "rows" : 1400
+  }, {
+    "query" : "SELECT id, task_key, task_type, state, attempt_count, fencing_version, owner_worker_id, output::text AS output, error, available_at <= now() AS available, COALESCE(lease_expires_at…",
+    "calls" : 1407,
+    "totalMs" : 13.7,
+    "meanMs" : 0.0,
+    "rows" : 9849
+  }, {
+    "query" : "UPDATE task_attempts SET outcome = $1, error = $2, finished_at = now() WHERE task_run_id = $3 AND attempt_no = $4 AND outcome = 'RUNNING' RETURNING (EXTRACT(EPOCH FROM finished_at …",
+    "calls" : 700,
+    "totalMs" : 11.5,
+    "meanMs" : 0.0,
+    "rows" : 700
+  } ],
+  "invariantViolations" : { },
+  "effects" : {
+    "ledgerRows" : 200,
+    "requests" : 200,
+    "replays" : 0,
+    "effectfulTasksSucceeded" : 200,
+    "outputsMismatchingLedger" : 0
+  },
+  "processes" : {
+    "orchestrator" : {
+      "cpuSeconds" : 3.0,
+      "rssKb" : 275312
+    },
+    "workers" : {
+      "cpuSeconds" : 2.26,
+      "rssKb" : 553520
+    },
+    "postgres" : {
+      "cpuSeconds" : 0.94,
+      "rssKb" : 447936
+    }
+  },
+  "contention" : {
+    "samples" : 23,
+    "samplesWithLockWaiters" : 0,
+    "lockWaiters" : {
+      "n" : 23,
+      "mean" : 0.0,
+      "p50" : 0.0,
+      "p95" : 0.0,
+      "p99" : 0.0,
+      "max" : 0.0,
+      "min" : 0.0
+    },
+    "activeBackends" : {
+      "n" : 23,
+      "mean" : 0.3,
+      "p50" : 0.0,
+      "p95" : 1.0,
+      "p99" : 6.0,
+      "max" : 6.0,
+      "min" : 0.0
+    },
+    "queueDepth" : {
+      "n" : 23,
+      "mean" : 43.2,
+      "p50" : 42.0,
+      "p95" : 92.0,
+      "p99" : 94.0,
+      "max" : 94.0,
+      "min" : 0.0
+    },
+    "runningTasks" : {
+      "n" : 23,
+      "mean" : 13.4,
+      "p50" : 16.0,
+      "p95" : 16.0,
+      "p99" : 16.0,
+      "max" : 16.0,
+      "min" : 0.0
+    }
+  }
+}

@@ -1,0 +1,13 @@
+**/build
+**/.gradle
+.gradle
+.git
+.idea
+*.iml
+.env
+docs
+# only benchmarks/build.gradle.kts is needed (settings.gradle.kts includes the project)
+benchmarks/src
+benchmarks/results
+ui/node_modules
+ui/dist

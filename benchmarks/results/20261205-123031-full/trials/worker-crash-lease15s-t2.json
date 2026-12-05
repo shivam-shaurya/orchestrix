@@ -1,0 +1,249 @@
+{
+  "id" : "worker-crash-lease15s-t2",
+  "spec" : {
+    "scenario" : "worker-crash",
+    "config" : "lease15s",
+    "trial" : 2,
+    "workers" : 4,
+    "concurrency" : 4,
+    "workload" : "order-fulfillment",
+    "runs" : 200,
+    "warmupRuns" : 10,
+    "input" : { },
+    "ramp" : [ ],
+    "fault" : "KILL_WORKER",
+    "faultAfterMs" : 1500,
+    "lease" : "15s",
+    "profile" : false
+  },
+  "submissionMs" : 120,
+  "timedOut" : false,
+  "fault" : {
+    "atEpochMs" : 1796474599442,
+    "pid" : 33265
+  },
+  "runs" : 200,
+  "tasks" : 1400,
+  "runStatuses" : {
+    "SUCCEEDED" : 200
+  },
+  "windowMs" : 17592.0,
+  "tasksPerSecond" : 79.6,
+  "runsPerSecond" : 11.4,
+  "endToEndMs" : {
+    "n" : 200,
+    "mean" : 5899.5,
+    "p50" : 5771.0,
+    "p95" : 10599.0,
+    "p99" : 17499.4,
+    "max" : 17574.4,
+    "min" : 639.6
+  },
+  "schedulingDelayMs" : {
+    "n" : 1400,
+    "mean" : 752.9,
+    "p50" : 4.8,
+    "p95" : 6653.8,
+    "p99" : 9762.5,
+    "max" : 10491.5,
+    "min" : 0.6
+  },
+  "attempts" : 1404,
+  "attemptsByOutcome" : {
+    "SUCCEEDED" : 1400,
+    "LOST" : 4
+  },
+  "attemptsByWorker" : {
+    "w3" : 441,
+    "w1" : 54,
+    "w2" : 466,
+    "w4" : 443
+  },
+  "reattemptRate" : 0.3,
+  "successfulAttemptMs" : {
+    "n" : 1400,
+    "mean" : 91.1,
+    "p50" : 126.0,
+    "p95" : 161.7,
+    "p99" : 163.4,
+    "max" : 170.6,
+    "min" : 1.1
+  },
+  "reportsRejected" : 0,
+  "retriesScheduled" : 4,
+  "recovery" : {
+    "lostAttempts" : 4,
+    "faultToReapMs" : {
+      "n" : 4,
+      "mean" : 15257.3,
+      "p50" : 15257.7,
+      "p95" : 15260.3,
+      "p99" : 15260.3,
+      "max" : 15260.3,
+      "min" : 15252.3
+    },
+    "faultToReclaimMs" : {
+      "n" : 4,
+      "mean" : 15703.7,
+      "p50" : 15688.2,
+      "p95" : 15752.3,
+      "p99" : 15752.3,
+      "max" : 15752.3,
+      "min" : 15683.0
+    },
+    "faultToTaskSuccessMs" : {
+      "n" : 4,
+      "mean" : 15803.8,
+      "p50" : 15809.9,
+      "p95" : 15843.0,
+      "p99" : 15843.0,
+      "max" : 15843.0,
+      "min" : 15752.0
+    }
+  },
+  "database" : {
+    "xact_commit" : 6268,
+    "xact_rollback" : 0,
+    "deadlocks" : 0,
+    "tup_inserted" : 9481,
+    "tup_updated" : 8543,
+    "tup_deleted" : 0,
+    "blks_read" : 0,
+    "blks_hit" : 501251
+  },
+  "topStatements" : [ {
+    "query" : "SELECT r.id, r.definition_id, r.input::text AS input, r.status, r.event_seq FROM workflow_runs r WHERE r.status = 'RUNNING' AND EXISTS (SELECT 1 FROM task_runs t WHERE t.run_id = r…",
+    "calls" : 1493,
+    "totalMs" : 426.7,
+    "meanMs" : 0.3,
+    "rows" : 1433
+  }, {
+    "query" : "WITH ev AS (SELECT run_id, task_key, type, min(created_at) AS at FROM workflow_events WHERE run_id = ANY ($1) AND type IN ($2 /*, ... */) GROUP BY run_id, task_key, type) SELECT r.…",
+    "calls" : 1,
+    "totalMs" : 116.6,
+    "meanMs" : 116.6,
+    "rows" : 1400
+  }, {
+    "query" : "UPDATE task_runs SET state = $1, output = $2::jsonb, error = $3, owner_worker_id = CASE WHEN $4 THEN $5 WHEN $6 THEN $22 ELSE owner_worker_id END, attempt_count = attempt_count + $…",
+    "calls" : 2608,
+    "totalMs" : 110.4,
+    "meanMs" : 0.0,
+    "rows" : 2608
+  }, {
+    "query" : "INSERT INTO task_runs (run_id, task_key, task_type, topo_index, state) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+    "calls" : 1400,
+    "totalMs" : 88.1,
+    "meanMs" : 0.1,
+    "rows" : 1400
+  }, {
+    "query" : "UPDATE workflow_runs SET status = $1, event_seq = $2, updated_at = now(), finished_at = CASE WHEN $3 THEN COALESCE(finished_at, now()) ELSE NULL END WHERE id = $4 RETURNING COALESC…",
+    "calls" : 2808,
+    "totalMs" : 61.1,
+    "meanMs" : 0.0,
+    "rows" : 2808
+  }, {
+    "query" : "UPDATE task_runs SET state = $1, output = $2::jsonb, error = $3, owner_worker_id = CASE WHEN $4 THEN $5 WHEN $6 THEN $22 ELSE owner_worker_id END, attempt_count = attempt_count + $…",
+    "calls" : 1400,
+    "totalMs" : 53.7,
+    "meanMs" : 0.0,
+    "rows" : 1400
+  }, {
+    "query" : "INSERT INTO task_attempts (task_run_id, attempt_no, worker_id, fencing_token, claim_request_id, outcome) VALUES ($1, $2, $3, $4, $5, 'RUNNING')",
+    "calls" : 1404,
+    "totalMs" : 44.2,
+    "meanMs" : 0.0,
+    "rows" : 1404
+  }, {
+    "query" : "SELECT id, definition_id, input::text AS input, status, event_seq FROM workflow_runs WHERE id = $1 FOR UPDATE",
+    "calls" : 1400,
+    "totalMs" : 44.1,
+    "meanMs" : 0.0,
+    "rows" : 1400
+  }, {
+    "query" : "INSERT INTO task_dependencies (run_id, parent_task_id, child_task_id) VALUES ($1, $2, $3)",
+    "calls" : 1400,
+    "totalMs" : 35.1,
+    "meanMs" : 0.0,
+    "rows" : 1400
+  }, {
+    "query" : "SELECT id, task_key, task_type, state, attempt_count, fencing_version, owner_worker_id, output::text AS output, error, available_at <= now() AS available, COALESCE(lease_expires_at…",
+    "calls" : 2837,
+    "totalMs" : 33.5,
+    "meanMs" : 0.0,
+    "rows" : 19859
+  }, {
+    "query" : "INSERT INTO workflow_events (run_id, seq, type, task_key, detail) VALUES ($1, $2, $3, $4, $5)",
+    "calls" : 2800,
+    "totalMs" : 33.2,
+    "meanMs" : 0.0,
+    "rows" : 2800
+  }, {
+    "query" : "UPDATE task_attempts SET outcome = $1, error = $2, finished_at = now() WHERE task_run_id = $3 AND attempt_no = $4 AND outcome = 'RUNNING' RETURNING (EXTRACT(EPOCH FROM finished_at …",
+    "calls" : 1400,
+    "totalMs" : 26.2,
+    "meanMs" : 0.0,
+    "rows" : 1400
+  } ],
+  "invariantViolations" : { },
+  "effects" : {
+    "ledgerRows" : 400,
+    "requests" : 400,
+    "replays" : 0,
+    "effectfulTasksSucceeded" : 400,
+    "outputsMismatchingLedger" : 0
+  },
+  "processes" : {
+    "orchestrator" : {
+      "cpuSeconds" : 5.28,
+      "rssKb" : 277920
+    },
+    "workers" : {
+      "cpuSeconds" : 3.17,
+      "rssKb" : 504336
+    },
+    "postgres" : {
+      "cpuSeconds" : 2.12,
+      "rssKb" : 567120
+    }
+  },
+  "contention" : {
+    "samples" : 84,
+    "samplesWithLockWaiters" : 0,
+    "lockWaiters" : {
+      "n" : 84,
+      "mean" : 0.0,
+      "p50" : 0.0,
+      "p95" : 0.0,
+      "p99" : 0.0,
+      "max" : 0.0,
+      "min" : 0.0
+    },
+    "activeBackends" : {
+      "n" : 84,
+      "mean" : 0.1,
+      "p50" : 0.0,
+      "p95" : 1.0,
+      "p99" : 2.0,
+      "max" : 2.0,
+      "min" : 0.0
+    },
+    "queueDepth" : {
+      "n" : 84,
+      "mean" : 58.8,
+      "p50" : 31.0,
+      "p95" : 179.0,
+      "p99" : 200.0,
+      "max" : 200.0,
+      "min" : 0.0
+    },
+    "runningTasks" : {
+      "n" : 84,
+      "mean" : 10.7,
+      "p50" : 15.0,
+      "p95" : 16.0,
+      "p99" : 16.0,
+      "max" : 16.0,
+      "min" : 0.0
+    }
+  }
+}

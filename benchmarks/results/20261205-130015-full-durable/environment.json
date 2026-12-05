@@ -1,0 +1,36 @@
+{
+  "suite" : "full",
+  "seed" : 20261205,
+  "durablePostgres" : true,
+  "scenarios" : [ "scaling-noop", "scaling-sleep", "business", "worker-crash" ],
+  "startedAt" : "2026-12-05T13:00:15.888402Z",
+  "environment" : {
+    "os.name" : "Mac OS X",
+    "os.version" : "27.2.1",
+    "os.arch" : "aarch64",
+    "availableProcessors" : 10,
+    "java.runtime.version" : "25.0.5.1+2-LTS",
+    "java.vm.name" : "OpenJDK 64-Bit Server VM",
+    "cpu" : "Apple M5",
+    "hw.model" : "Mac17,3",
+    "memoryBytes" : "17179869184",
+    "productVersion" : "27.2.1",
+    "gitCommit" : "unavailable (fatal: Needed a single revision)",
+    "gitDirty" : "24"
+  },
+  "sleepPrevention" : "caffeinate -i",
+  "postgres" : {
+    "server_version" : "18.7",
+    "shared_buffers" : "128MB",
+    "max_connections" : "200",
+    "fsync" : "on",
+    "synchronous_commit" : "on",
+    "full_page_writes" : "on",
+    "wal_sync_method" : "open_datasync",
+    "wal_level" : "replica",
+    "work_mem" : "4MB",
+    "shared_preload_libraries" : "pg_stat_statements"
+  },
+  "finishedAt" : "2026-12-05T13:06:32.811855Z",
+  "invariantsChecked" : 10
+}

@@ -1,0 +1,16 @@
+{
+  "id" : "scaling-sleep-sequential-inprocess",
+  "spec" : {
+    "config" : "sequential-inprocess",
+    "trial" : 1,
+    "scenario" : "scaling-sleep",
+    "runs" : 100
+  },
+  "runs" : 100,
+  "tasks" : 1000,
+  "windowMs" : 23882.9,
+  "tasksPerSecond" : 41.9,
+  "runsPerSecond" : 4.2,
+  "plannedSleepMs" : 20411,
+  "invariantViolations" : { }
+}

@@ -1,0 +1,15 @@
+{
+  "id" : "scaling-cpu-sequential-inprocess",
+  "spec" : {
+    "runs" : 100,
+    "config" : "sequential-inprocess",
+    "trial" : 1,
+    "scenario" : "scaling-cpu"
+  },
+  "runs" : 100,
+  "tasks" : 1000,
+  "windowMs" : 637.6,
+  "tasksPerSecond" : 1568.3,
+  "runsPerSecond" : 156.8,
+  "invariantViolations" : { }
+}

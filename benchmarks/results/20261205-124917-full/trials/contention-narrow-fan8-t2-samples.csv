@@ -1,0 +1,7 @@
+t_ms,queue_depth,running,lock_waiters,active_backends
+13,0,0,0,3
+238,110,7,0,7
+445,78,7,0,4
+657,64,5,0,1
+861,35,6,0,2
+1068,0,0,0,0

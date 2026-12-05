@@ -1,0 +1,265 @@
+{
+  "id" : "profile-w4c4-t1",
+  "spec" : {
+    "scenario" : "profile",
+    "config" : "w4c4",
+    "trial" : 1,
+    "workers" : 4,
+    "concurrency" : 4,
+    "workload" : "noop-fan8",
+    "runs" : 300,
+    "warmupRuns" : 30,
+    "input" : { },
+    "ramp" : [ ],
+    "fault" : "NONE",
+    "faultAfterMs" : 0,
+    "lease" : "15s",
+    "profile" : true
+  },
+  "submissionMs" : 244,
+  "timedOut" : false,
+  "hostSuspendedMs" : 0,
+  "fault" : { },
+  "runs" : 300,
+  "tasks" : 3000,
+  "runStatuses" : {
+    "SUCCEEDED" : 300
+  },
+  "windowMs" : 2911.0,
+  "tasksPerSecond" : 1030.6,
+  "runsPerSecond" : 103.1,
+  "endToEndMs" : {
+    "n" : 300,
+    "mean" : 1656.0,
+    "p50" : 1731.3,
+    "p95" : 2592.1,
+    "p99" : 2662.8,
+    "max" : 2673.3,
+    "min" : 209.9
+  },
+  "schedulingDelayMs" : {
+    "n" : 3000,
+    "mean" : 177.5,
+    "p50" : 17.9,
+    "p95" : 1708.3,
+    "p99" : 2480.9,
+    "max" : 2657.9,
+    "min" : 0.6
+  },
+  "attempts" : 3000,
+  "attemptsByOutcome" : {
+    "SUCCEEDED" : 3000
+  },
+  "attemptsByWorker" : {
+    "w2" : 907,
+    "w1" : 619,
+    "w4" : 895,
+    "w3" : 579
+  },
+  "reattemptRate" : 0.0,
+  "successfulAttemptMs" : {
+    "n" : 3000,
+    "mean" : 2.2,
+    "p50" : 2.0,
+    "p95" : 4.0,
+    "p99" : 6.2,
+    "max" : 12.8,
+    "min" : 0.5
+  },
+  "reportsRejected" : 0,
+  "retriesScheduled" : 0,
+  "database" : {
+    "xact_commit" : 10878,
+    "xact_rollback" : 0,
+    "deadlocks" : 0,
+    "tup_inserted" : 20623,
+    "tup_updated" : 17537,
+    "tup_deleted" : 0,
+    "blks_read" : 5,
+    "blks_hit" : 2246861
+  },
+  "topStatements" : [ {
+    "query" : "SELECT r.id, r.definition_id, r.input::text AS input, r.status, r.event_seq FROM workflow_runs r WHERE r.status = 'RUNNING' AND EXISTS (SELECT 1 FROM task_runs t WHERE t.run_id = r…",
+    "calls" : 3147,
+    "totalMs" : 1849.4,
+    "meanMs" : 0.6,
+    "rows" : 3121
+  }, {
+    "query" : "WITH ev AS (SELECT run_id, task_key, type, min(created_at) AS at FROM workflow_events WHERE run_id = ANY ($1) AND type IN ($2 /*, ... */) GROUP BY run_id, task_key, type) SELECT r.…",
+    "calls" : 1,
+    "totalMs" : 576.1,
+    "meanMs" : 576.1,
+    "rows" : 3000
+  }, {
+    "query" : "UPDATE task_runs SET state = $1, output = $2::jsonb, error = $3, owner_worker_id = CASE WHEN $4 THEN $5 WHEN $6 THEN NULL ELSE owner_worker_id END, attempt_count = attempt_count + …",
+    "calls" : 5700,
+    "totalMs" : 368.4,
+    "meanMs" : 0.1,
+    "rows" : 5700
+  }, {
+    "query" : "SELECT id, definition_id, input::text AS input, status, event_seq FROM workflow_runs WHERE id = $1 FOR UPDATE",
+    "calls" : 3000,
+    "totalMs" : 352.7,
+    "meanMs" : 0.1,
+    "rows" : 3000
+  }, {
+    "query" : "INSERT INTO task_runs (run_id, task_key, task_type, topo_index, state) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+    "calls" : 3000,
+    "totalMs" : 191.4,
+    "meanMs" : 0.1,
+    "rows" : 3000
+  }, {
+    "query" : "UPDATE workflow_runs SET status = $1, event_seq = $2, updated_at = now(), finished_at = CASE WHEN $3 THEN COALESCE(finished_at, now()) ELSE NULL END WHERE id = $4 RETURNING COALESC…",
+    "calls" : 6000,
+    "totalMs" : 182.8,
+    "meanMs" : 0.0,
+    "rows" : 6000
+  }, {
+    "query" : "UPDATE task_runs SET state = $1, output = $2::jsonb, error = $3, owner_worker_id = CASE WHEN $4 THEN $5 WHEN $6 THEN $22 ELSE owner_worker_id END, attempt_count = attempt_count + $…",
+    "calls" : 3000,
+    "totalMs" : 157.0,
+    "meanMs" : 0.1,
+    "rows" : 3000
+  }, {
+    "query" : "SELECT id, task_key, task_type, state, attempt_count, fencing_version, owner_worker_id, output::text AS output, error, available_at <= now() AS available, COALESCE(lease_expires_at…",
+    "calls" : 6121,
+    "totalMs" : 149.1,
+    "meanMs" : 0.0,
+    "rows" : 61210
+  }, {
+    "query" : "INSERT INTO task_attempts (task_run_id, attempt_no, worker_id, fencing_token, claim_request_id, outcome) VALUES ($1, $2, $3, $4, $5, 'RUNNING')",
+    "calls" : 3000,
+    "totalMs" : 133.1,
+    "meanMs" : 0.0,
+    "rows" : 3000
+  }, {
+    "query" : "INSERT INTO workflow_events (run_id, seq, type, task_key, detail) VALUES ($1, $2, $3, $4, $5)",
+    "calls" : 6000,
+    "totalMs" : 107.5,
+    "meanMs" : 0.0,
+    "rows" : 6000
+  }, {
+    "query" : "INSERT INTO task_dependencies (run_id, parent_task_id, child_task_id) VALUES ($1, $2, $3)",
+    "calls" : 4800,
+    "totalMs" : 105.8,
+    "meanMs" : 0.0,
+    "rows" : 4800
+  }, {
+    "query" : "UPDATE task_attempts SET outcome = $1, error = $2, finished_at = now() WHERE task_run_id = $3 AND attempt_no = $4 AND outcome = 'RUNNING' RETURNING (EXTRACT(EPOCH FROM finished_at …",
+    "calls" : 3000,
+    "totalMs" : 72.4,
+    "meanMs" : 0.0,
+    "rows" : 3000
+  } ],
+  "invariantViolations" : { },
+  "processes" : {
+    "orchestrator" : {
+      "cpuSeconds" : 8.74,
+      "rssKb" : 318192
+    },
+    "workers" : {
+      "cpuSeconds" : 7.21,
+      "rssKb" : 605984
+    },
+    "postgres" : {
+      "cpuSeconds" : 5.43,
+      "rssKb" : 589296
+    }
+  },
+  "contention" : {
+    "samples" : 15,
+    "samplesWithLockWaiters" : 1,
+    "lockWaiters" : {
+      "n" : 15,
+      "mean" : 0.1,
+      "p50" : 0.0,
+      "p95" : 1.0,
+      "p99" : 1.0,
+      "max" : 1.0,
+      "min" : 0.0
+    },
+    "activeBackends" : {
+      "n" : 15,
+      "mean" : 1.4,
+      "p50" : 1.0,
+      "p95" : 5.0,
+      "p99" : 5.0,
+      "max" : 5.0,
+      "min" : 0.0
+    },
+    "queueDepth" : {
+      "n" : 15,
+      "mean" : 163.6,
+      "p50" : 176.0,
+      "p95" : 295.0,
+      "p99" : 295.0,
+      "max" : 295.0,
+      "min" : 0.0
+    },
+    "runningTasks" : {
+      "n" : 15,
+      "mean" : 1.8,
+      "p50" : 2.0,
+      "p95" : 4.0,
+      "p99" : 4.0,
+      "max" : 4.0,
+      "min" : 0.0
+    }
+  },
+  "profile" : {
+    "window" : "2026-12-05T12:59:12.791437Z .. 2026-12-05T12:59:15.897228Z",
+    "executionSamples" : 60,
+    "byLeafLibraryPercent" : {
+      "java.*" : 23.3,
+      "org.springframework" : 23.3,
+      "org.apache.catalina" : 8.3,
+      "io.micrometer" : 8.3,
+      "dev.orchestrix" : 8.3,
+      "tools.jackson" : 8.3,
+      "org.apache.tomcat" : 6.7,
+      "sun.*" : 5.0,
+      "org.apache.coyote" : 3.3,
+      "org.postgresql" : 3.3,
+      "jdk.*" : 1.7
+    },
+    "topLeafMethodsPercent" : {
+      "java.lang.ThreadLocal.get" : 3.3,
+      "java.lang.String.equals" : 3.3,
+      "java.lang.Class.cast" : 3.3,
+      "io.micrometer.observation.Observation$Context.<init>" : 1.7,
+      "org.apache.catalina.mapper.Mapper.find" : 1.7,
+      "io.micrometer.core.instrument.binder.jvm.JvmHeapPressureMetrics$$Lambda.0x000007f001684c28.<init>" : 1.7,
+      "org.springframework.http.HttpHeaders.isEmpty" : 1.7,
+      "org.apache.catalina.connector.CoyoteAdapter.doConnectorAuthenticationAuthorization" : 1.7,
+      "java.lang.ThreadLocal$ThreadLocalMap.getEntry" : 1.7,
+      "io.micrometer.common.KeyValues.and" : 1.7,
+      "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer.deserialize" : 1.7,
+      "sun.nio.ch.SocketChannelImpl.socket" : 1.7,
+      "org.springframework.web.method.support.HandlerMethodArgumentResolverComposite.resolveArgument" : 1.7,
+      "org.apache.tomcat.util.buf.B2CConverter.convert" : 1.7,
+      "org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.supports" : 1.7
+    },
+    "orchestrixMethodsInclusivePercent" : {
+      "dev.orchestrix.orchestrator.worker.WorkerAuthFilter.doFilterInternal" : 55.0,
+      "dev.orchestrix.orchestrator.worker.WorkerProtocolController.complete" : 18.3,
+      "dev.orchestrix.orchestrator.run.RunStore$$SpringCGLIB$$0.complete" : 16.7,
+      "dev.orchestrix.orchestrator.run.RunStore.complete" : 15.0,
+      "dev.orchestrix.orchestrator.run.RunStore.lambda$complete$0" : 13.3,
+      "dev.orchestrix.orchestrator.run.RunStore$$Lambda.0x000007f001718668.doInTransaction" : 13.3,
+      "dev.orchestrix.orchestrator.api.RunController.submit" : 6.7,
+      "dev.orchestrix.orchestrator.run.RunStore.persist" : 6.7,
+      "dev.orchestrix.orchestrator.run.RunService.submit" : 6.7,
+      "dev.orchestrix.orchestrator.run.RunStore$$SpringCGLIB$$0.claimNext" : 5.0,
+      "dev.orchestrix.orchestrator.run.RunStore.load" : 5.0,
+      "dev.orchestrix.orchestrator.worker.WorkerProtocolController.claim" : 5.0,
+      "dev.orchestrix.orchestrator.run.RunStore$$Lambda.0x000007f001707950.doInTransaction" : 5.0,
+      "dev.orchestrix.orchestrator.run.RunStore.submit" : 5.0,
+      "dev.orchestrix.orchestrator.run.RunStore.lambda$claimNext$0" : 5.0
+    },
+    "gcCount" : 28,
+    "gcPauseTotalMs" : 32,
+    "contendedMonitorEnters" : 0,
+    "contendedMonitorWaitMs" : 0,
+    "contendedMonitorClasses" : { }
+  }
+}

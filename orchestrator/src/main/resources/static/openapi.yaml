@@ -1,0 +1,354 @@
+openapi: 3.1.0
+info:
+  title: Orchestrix public API
+  version: "1"
+  description: >
+    Public API of the Orchestrix control plane (M5). Not authenticated: run it on localhost or a
+    private network only. The internal worker protocol (/internal/v1) is documented in docs/API.md
+    and is not part of this contract. Errors use RFC 9457 application/problem+json.
+    OpenAPI contract test: OpenApiContractIT keeps the paths and methods here equal to the
+    implemented /api/v1 routes.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: workflows
+  - name: runs
+  - name: operations
+  - name: demo
+paths:
+  /api/v1/workflows:
+    get:
+      tags: [workflows]
+      summary: List all workflow definition versions
+      responses:
+        "200": { description: Definitions, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Workflow" } } } } }
+    post:
+      tags: [workflows]
+      summary: Register an immutable workflow version
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/WorkflowDefinition" } } } }
+      responses:
+        "201": { description: Stored, content: { application/json: { schema: { $ref: "#/components/schemas/Workflow" } } } }
+        "200": { description: Identical definition already stored }
+        "400": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /api/v1/workflows/{name}/{version}:
+    get:
+      tags: [workflows]
+      parameters:
+        - { name: name, in: path, required: true, schema: { type: string } }
+        - { name: version, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Definition, content: { application/json: { schema: { $ref: "#/components/schemas/Workflow" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/runs:
+    get:
+      tags: [runs]
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
+      responses:
+        "200": { description: Most recent runs, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/RunSummary" } } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [runs]
+      summary: Submit a run pinned to a definition version
+      parameters:
+        - { $ref: "#/components/parameters/IdempotencyKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workflow]
+              properties:
+                workflow: { type: string }
+                version: { type: integer, description: Latest when omitted }
+                input: { type: object, description: At most 16 KiB as JSON }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/RunSummary" } } } }
+        "200": { description: Replay of the same key and request; the original run }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "503": { $ref: "#/components/responses/Problem" }
+  /api/v1/runs/{runId}:
+    get:
+      tags: [runs]
+      parameters: [ { $ref: "#/components/parameters/RunId" } ]
+      responses:
+        "200": { description: Run snapshot, content: { application/json: { schema: { $ref: "#/components/schemas/RunDetail" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/runs/{runId}/tasks:
+    get:
+      tags: [runs]
+      summary: Tasks with attempt history, owner, lease and retry timers
+      parameters: [ { $ref: "#/components/parameters/RunId" } ]
+      responses:
+        "200": { description: Tasks in topological order, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Task" } } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/runs/{runId}/events:
+    get:
+      tags: [runs]
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+        - { name: afterSeq, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
+      responses:
+        "200": { description: Events with seq > afterSeq in order, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Event" } } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/runs/{runId}/stream:
+    get:
+      tags: [runs]
+      summary: Server-sent events of the run's durable event history
+      description: >
+        Each event is named workflow-event, its id is the per-run sequence number and its data an
+        Event. Reconnecting with Last-Event-ID resumes after that event. When the run is finished
+        and every event was sent, an event named end (data = final status) is sent and the stream
+        closes. Idle streams receive comment lines as keep-alive.
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+        - { name: afterSeq, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: Last-Event-ID, in: header, schema: { type: string } }
+      responses:
+        "200": { description: Event stream, content: { text/event-stream: { schema: { type: string } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/v1/runs/{runId}/rerun:
+    post:
+      tags: [runs]
+      summary: New run of the same definition version and input (finished runs only)
+      parameters: [ { $ref: "#/components/parameters/RunId" }, { $ref: "#/components/parameters/IdempotencyKey" } ]
+      responses:
+        "201": { description: New run, content: { application/json: { schema: { $ref: "#/components/schemas/RunSummary" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+  /api/v1/workers:
+    get:
+      tags: [operations]
+      summary: Workers seen in the last hour (health is advisory)
+      responses:
+        "200": { description: Workers, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Worker" } } } } }
+  /api/v1/failed-tasks:
+    get:
+      tags: [operations]
+      summary: Terminally failed tasks, newest first (dead-letter equivalent)
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
+      responses:
+        "200": { description: Failed tasks, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/FailedTask" } } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+  /api/v1/stats:
+    get:
+      tags: [operations]
+      summary: Aggregates computed from the database on request
+      responses:
+        "200": { description: Counts, content: { application/json: { schema: { $ref: "#/components/schemas/Stats" } } } }
+  /api/v1/demo:
+    get:
+      tags: [demo]
+      summary: Whether demo controls are enabled, predefined workflows and limits
+      responses:
+        "200": { description: Demo info, content: { application/json: { schema: { type: object } } } }
+  /api/v1/demo/sessions:
+    post:
+      tags: [demo]
+      summary: Create a demo session (quotas, TTL); 404 when demo controls are disabled
+      responses:
+        "201": { description: Session, content: { application/json: { schema: { $ref: "#/components/schemas/DemoSession" } } } }
+        "404": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/v1/demo/sessions/{sessionId}:
+    get:
+      tags: [demo]
+      parameters: [ { name: sessionId, in: path, required: true, schema: { type: string, format: uuid } } ]
+      responses:
+        "200": { description: Session with quota usage, content: { application/json: { schema: { $ref: "#/components/schemas/DemoSession" } } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/v1/demo/workloads:
+    post:
+      tags: [demo]
+      summary: Start N runs of a predefined workflow with synthetic input
+      parameters: [ { $ref: "#/components/parameters/DemoSession" } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [workflow]
+              properties:
+                workflow: { type: string, enum: [order-fulfillment, ci-pipeline, recovery-demo] }
+                count: { type: integer, minimum: 1, description: "At most orchestrix.demo.max-runs-per-request" }
+                holdMs: { type: integer, minimum: 0, maximum: 20000, description: "recovery-demo payment hold" }
+      responses:
+        "202": { description: Runs started, content: { application/json: { schema: { type: object, properties: { workflow: { type: string }, runIds: { type: array, items: { type: string, format: uuid } } } } } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/v1/demo/workers/{workerId}/crash:
+    post:
+      tags: [demo]
+      summary: Tell an opted-in worker to terminate abruptly (exit 137) at its next heartbeat
+      parameters: [ { $ref: "#/components/parameters/WorkerId" }, { $ref: "#/components/parameters/DemoSession" } ]
+      responses:
+        "202": { description: Command queued }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/v1/demo/workers/{workerId}/partition:
+    post:
+      tags: [demo]
+      summary: Tell an opted-in worker to act as if cut off for durationMs
+      parameters: [ { $ref: "#/components/parameters/WorkerId" }, { $ref: "#/components/parameters/DemoSession" } ]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { durationMs: { type: integer, minimum: 1000, maximum: 60000 } } } } }
+      responses:
+        "202": { description: Command queued }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+components:
+  parameters:
+    RunId: { name: runId, in: path, required: true, schema: { type: string, format: uuid } }
+    WorkerId: { name: workerId, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, schema: { type: string, minLength: 1, maxLength: 200 } }
+    DemoSession: { name: X-Demo-Session, in: header, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problem:
+      description: RFC 9457 problem
+      content: { application/problem+json: { schema: { type: object, properties: { status: { type: integer }, detail: { type: string } } } } }
+  schemas:
+    WorkflowDefinition:
+      type: object
+      required: [name, version, tasks]
+      properties:
+        name: { type: string }
+        version: { type: integer, minimum: 1 }
+        tasks:
+          type: array
+          items:
+            type: object
+            required: [id, type]
+            properties:
+              id: { type: string }
+              type: { type: string }
+              dependsOn: { type: array, items: { type: string } }
+              timeoutMs: { type: integer, minimum: 100, maximum: 3600000 }
+              retry:
+                type: object
+                properties:
+                  maxAttempts: { type: integer, minimum: 1, maximum: 20 }
+                  initialBackoffMs: { type: integer, minimum: 0 }
+                  maxBackoffMs: { type: integer, minimum: 0, maximum: 3600000 }
+    Workflow:
+      allOf:
+        - { $ref: "#/components/schemas/WorkflowDefinition" }
+        - { type: object, properties: { id: { type: integer }, createdAt: { type: string, format: date-time } } }
+    RunSummary:
+      type: object
+      properties:
+        runId: { type: string, format: uuid }
+        workflow: { type: string }
+        version: { type: integer }
+        status: { type: string, enum: [RUNNING, FAILING, SUCCEEDED, FAILED] }
+        idempotencyKey: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, "null"], format: date-time }
+    Attempt:
+      type: object
+      properties:
+        attempt: { type: integer }
+        workerId: { type: string, format: uuid }
+        workerName: { type: string }
+        fencingToken: { type: integer }
+        outcome: { type: string, enum: [RUNNING, SUCCEEDED, FAILED, LOST, TIMED_OUT] }
+        error: { type: [string, "null"] }
+        claimedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, "null"], format: date-time }
+    Task:
+      type: object
+      properties:
+        taskKey: { type: string }
+        type: { type: string }
+        state: { type: string, enum: [PENDING, READY, RUNNING, RETRY_WAIT, SUCCEEDED, FAILED, SKIPPED] }
+        attempts: { type: integer }
+        dependsOn: { type: array, items: { type: string } }
+        output: { type: [object, "null"] }
+        error: { type: [string, "null"] }
+        ownerWorkerId: { type: [string, "null"], format: uuid }
+        ownerWorkerName: { type: [string, "null"] }
+        fencingToken: { type: integer }
+        leaseExpiresAt: { type: [string, "null"], format: date-time }
+        attemptDeadline: { type: [string, "null"], format: date-time }
+        availableAt: { type: [string, "null"], format: date-time, description: Retry due time while RETRY_WAIT }
+        attemptHistory: { type: array, items: { $ref: "#/components/schemas/Attempt" } }
+    RunDetail:
+      type: object
+      properties:
+        run: { $ref: "#/components/schemas/RunSummary" }
+        input: { type: object }
+        tasks: { type: array, items: { $ref: "#/components/schemas/Task" } }
+        effects:
+          type: array
+          items:
+            type: object
+            properties:
+              effectKey: { type: string }
+              effectType: { type: string }
+              requestCount: { type: integer }
+              result: { type: object }
+        serverTime: { type: string, format: date-time }
+    Event:
+      type: object
+      properties:
+        seq: { type: integer }
+        type: { type: string }
+        taskKey: { type: [string, "null"] }
+        detail: { type: [string, "null"] }
+        at: { type: string, format: date-time }
+    Worker:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        capabilities: { type: array, items: { type: string } }
+        maxConcurrency: { type: integer }
+        health: { type: string, enum: [HEALTHY, STALE] }
+        runningTasks: { type: integer }
+        acceptsDemoFaults: { type: boolean }
+        pendingCommand: { type: [string, "null"] }
+    FailedTask:
+      type: object
+      properties:
+        runId: { type: string, format: uuid }
+        workflow: { type: string }
+        taskKey: { type: string }
+        attempts: { type: integer }
+        error: { type: string }
+    Stats:
+      type: object
+      properties:
+        runsByStatus: { type: object, additionalProperties: { type: integer } }
+        tasksByState: { type: object, additionalProperties: { type: integer } }
+        attemptsByOutcome: { type: object, additionalProperties: { type: integer } }
+        reportsRejected: { type: integer }
+        effects: { type: integer }
+        effectRequests: { type: integer }
+        effectReplays: { type: integer }
+        workersHealthy: { type: integer }
+        workersStale: { type: integer }
+    DemoSession:
+      type: object
+      properties:
+        sessionId: { type: string, format: uuid }
+        expiresAt: { type: string, format: date-time }
+        runsStarted: { type: integer }
+        faultsInjected: { type: integer }
+        limits: { type: object }
